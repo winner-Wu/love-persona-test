@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>情感人设测试 · 你是哪一种心动</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 60px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+                 "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    color: #ece9f5;
+    background:
+      radial-gradient(900px 620px at 12% -12%, rgba(255, 94, 160, .20), transparent 62%),
+      radial-gradient(820px 620px at 92% 8%,  rgba(120, 110, 255, .22), transparent 62%),
+      radial-gradient(760px 560px at 50% 112%, rgba(80, 220, 220, .13), transparent 62%),
+      #0b0a12;
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  .app { width: 100%; max-width: 560px; }
+
+  /* ---------- 屏幕切换 ---------- */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp .5s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .card {
+    padding: 30px 24px 28px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, .055);
+    border: 1px solid rgba(255, 255, 255, .10);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 30px 70px -40px rgba(0, 0, 0, .9);
+  }
+
+  /* ---------- 首页 ---------- */
+  .kicker {
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: rgba(236, 233, 245, .42); margin-bottom: 16px;
+  }
+  h1 { font-size: 28px; line-height: 1.38; font-weight: 700; letter-spacing: -.4px; }
+  .grad {
+    background: linear-gradient(100deg, #ff7ab8, #a78bfa 55%, #5eead4);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+  }
+  .lead {
+    margin-top: 14px; font-size: 14.5px; line-height: 1.8;
+    color: rgba(236, 233, 245, .62);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chips span {
+    font-size: 12px; padding: 6px 11px; border-radius: 999px;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .08);
+    color: rgba(236, 233, 245, .68);
+  }
+
+  .btn {
+    width: 100%; margin-top: 26px; padding: 16px;
+    border: none; border-radius: 16px; cursor: pointer;
+    font-family: inherit; font-size: 16px; font-weight: 600; color: #fff;
+    background: linear-gradient(100deg, #ff6aa8, #8b7bff);
+    box-shadow: 0 14px 34px -14px rgba(255, 106, 168, .85);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -16px rgba(255, 106, 168, .95); }
+  .btn:active { transform: translateY(0) scale(.99); filter: brightness(.95); }
+
+  .hint { margin-top: 14px; font-size: 12px; text-align: center; color: rgba(236, 233, 245, .35); }
+
+  /* ---------- 答题 ---------- */
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  #counter {
+    font-size: 12px; letter-spacing: .08em; font-variant-numeric: tabular-nums;
+    color: rgba(236, 233, 245, .48); white-space: nowrap;
+  }
+  .bar { flex: 1; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+  .bar i {
+    display: block; height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, #ff6aa8, #8b7bff);
+    transition: width .45s cubic-bezier(.4, 0, .2, 1);
+  }
+
+  #qText { font-size: 19px; line-height: 1.62; font-weight: 600; margin-bottom: 22px; }
+
+  .opt {
+    display: flex; align-items: flex-start; gap: 12px; width: 100%;
+    margin-bottom: 10px; padding: 15px 16px;
+    text-align: left; font-family: inherit; font-size: 15px; line-height: 1.62;
+    color: inherit; cursor: pointer;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .09);
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .opt:hover {
+    background: rgba(255, 255, 255, .085);
+    border-color: rgba(167, 139, 250, .55);
+    transform: translateX(3px);
+  }
+  .opt-key {
+    flex: none; width: 23px; height: 23px; margin-top: 1px;
+    display: grid; place-items: center;
+    border-radius: 8px; font-size: 11.5px; font-weight: 700;
+    background: rgba(255, 255, 255, .10); color: rgba(236, 233, 245, .6);
+    transition: all .18s ease;
+  }
+  .opt.picked {
+    background: linear-gradient(100deg, rgba(255, 106, 168, .24), rgba(139, 123, 255, .24));
+    border-color: rgba(255, 154, 196, .75);
+    transform: translateX(3px);
+  }
+  .opt.picked .opt-key { background: linear-gradient(100deg, #ff6aa8, #8b7bff); color: #fff; }
+  .opts.locked .opt { pointer-events: none; }
+
+  /* ---------- 结果页 ---------- */
+  .res-head { text-align: center; padding-top: 4px; }
+  .res-emoji {
+    font-size: 58px; line-height: 1;
+    filter: drop-shadow(0 0 26px rgba(255, 106, 168, .55));
+    animation: pop .6s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  @keyframes pop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+  .res-tag {
+    margin-top: 14px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+    color: rgba(236, 233, 245, .45);
+  }
+  .res-name { font-size: 32px; font-weight: 700; margin: 6px 0 0; letter-spacing: -.5px; }
+  .res-quote {
+    margin-top: 12px; font-size: 14.5px; line-height: 1.82;
+    color: rgba(236, 233, 245, .68);
+  }
+
+  .dims { display: grid; gap: 15px; margin-top: 26px; }
+  .dim-label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11.5px; letter-spacing: .05em;
+    color: rgba(236, 233, 245, .42); margin-bottom: 8px;
+  }
+  .dim-label b { font-size: 12px; font-weight: 600; color: rgba(236, 233, 245, .82); }
+  .track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+  .track i {
+    display: block; height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, #5eead4, #a78bfa 50%, #ff6aa8);
+    transition: width 1s cubic-bezier(.2, .8, .2, 1) .25s;
+  }
+
+  .block { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .08); }
+  .block h3 { font-size: 13.5px; font-weight: 600; margin-bottom: 11px; color: rgba(236, 233, 245, .92); }
+  .block p, .block li { font-size: 14px; line-height: 1.85; color: rgba(236, 233, 245, .62); }
+  .block ul { list-style: none; display: grid; gap: 9px; }
+  .block li { padding-left: 16px; position: relative; }
+  .block li::before {
+    content: ''; position: absolute; left: 0; top: .78em;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: linear-gradient(100deg, #ff6aa8, #8b7bff);
+  }
+  .block p + p { margin-top: 10px; }
+
+  .advice {
+    margin-top: 24px; padding: 18px 18px 19px;
+    border-radius: 18px;
+    background: linear-gradient(100deg, rgba(255, 106, 168, .11), rgba(139, 123, 255, .11));
+    border: 1px solid rgba(255, 255, 255, .09);
+  }
+  .advice h3 { font-size: 13.5px; font-weight: 600; margin-bottom: 9px; color: rgba(236, 233, 245, .92); }
+  .advice p { font-size: 14px; line-height: 1.85; color: rgba(236, 233, 245, .75); }
+
+  .actions { display: flex; gap: 10px; margin-top: 26px; }
+  .btn-ghost {
+    flex: 1; padding: 15px; border-radius: 16px; cursor: pointer; font-family: inherit;
+    font-size: 14.5px; color: rgba(236, 233, 245, .85);
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+    transition: background .18s ease, transform .18s ease;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, .11); transform: translateY(-1px); }
+  .actions .btn { flex: 1.15; margin-top: 0; padding: 15px; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 首页 ============ -->
+  <section class="screen active" id="s-intro">
+    <div class="card">
+      <div class="kicker">Love Persona · 12 题</div>
+      <h1>你的<span class="grad">情感人设</span><br>是哪一种？</h1>
+      <p class="lead">12 道情境题，从「表达」「依恋」「节奏」三个维度，测出你在亲密关系里最真实的样子。</p>
+      <div class="chips">
+        <span>🔥 8 种人设</span>
+        <span>⏱ 约 2 分钟</span>
+        <span>🧠 无需注册</span>
+      </div>
+      <button class="btn" id="startBtn">开始测试 →</button>
+      <p class="hint">凭第一直觉作答，答案没有好坏之分。</p>
+    </div>
+  </section>
+
+  <!-- ============ 答题 ============ -->
+  <section class="screen" id="s-quiz">
+    <div class="card">
+      <div class="topbar">
+        <span id="counter">01 / 12</span>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+      <h2 id="qText"></h2>
+      <div class="opts" id="opts"></div>
+    </div>
+  </section>
+
+  <!-- ============ 结果 ============ -->
+  <section class="screen" id="s-result">
+    <div class="card">
+      <div class="res-head">
+        <div class="res-emoji" id="rEmoji">🔥</div>
+        <div class="res-tag" id="rTag"></div>
+        <h1 class="res-name grad" id="rName"></h1>
+        <p class="res-quote" id="rQuote"></p>
+      </div>
+
+      <div class="dims">
+        <div class="dim">
+          <div class="dim-label"><span>内敛</span><b>表达方式</b><span>外放</span></div>
+          <div class="track"><i id="dExpr"></i></div>
+        </div>
+        <div class="dim">
+          <div class="dim-label"><span>独立</span><b>亲密需求</b><span>依恋</span></div>
+          <div class="track"><i id="dAtt"></i></div>
+        </div>
+        <div class="dim">
+          <div class="dim-label"><span>慢热</span><b>情感节奏</b><span>快热</span></div>
+          <div class="track"><i id="dPace"></i></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>💗 恋爱中的你</h3>
+        <ul id="rLove"></ul>
+      </div>
+
+      <div class="block">
+        <h3>🫥 你没说出口的需求</h3>
+        <p id="rNeed"></p>
+      </div>
+
+      <div class="block">
+        <h3>🧩 适配与雷区</h3>
+        <p id="rMatch"></p>
+        <p id="rWarn"></p>
+      </div>
+
+      <div class="advice">
+        <h3>✨ 一句忠告</h3>
+        <p id="rAdvice"></p>
+      </div>
+
+      <div class="actions">
+        <button class="btn-ghost" id="againBtn">再测一次</button>
+        <button class="btn" id="shareBtn">复制结果</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   题库：每题只测一个维度
+   维度 A：e 外放 / r 内敛      维度 B：c 依恋 / a 独立      维度 C：q 快热 / s 慢热
+   ========================================================= */
+const QUESTIONS = [
+  { // 1 · 表达
+    q: "喜欢上一个人时，你的第一个信号通常是——",
+    opts: [
+      { t: "忍不住想找对方说话，消息一条接一条", s: "e" },
+      { t: "开始频繁想起对方，但一句都不说", s: "r" },
+      { t: "默默观察、反复确认，这份感觉是不是真的", s: "r" }
+    ]
+  },
+  { // 2 · 节奏
+    q: "喜欢的人突然发来一句「在干嘛」，你的第一反应是——",
+    opts: [
+      { t: "心里开花，立刻回，还能顺势聊很久", s: "q" },
+      { t: "打字、删除、再打，过几分钟才发出去", s: "s" },
+      { t: "回得很随意，其实在偷偷等下一句", s: "s" }
+    ]
+  },
+  { // 3 · 表达
+    q: "关于「把心意说出来」这件事，你更认同——",
+    opts: [
+      { t: "喜欢就应该让对方知道，藏着掖着算什么", s: "e" },
+      { t: "我会用明确的方式靠近，但不会直接说破", s: "e" },
+      { t: "真正的心意不用说也懂，说出来反而变味", s: "r" }
+    ]
+  },
+  { // 4 · 依恋
+    q: "在一段关系里，你最害怕的是——",
+    opts: [
+      { t: "对方突然冷淡下来，消息越来越少", s: "c" },
+      { t: "被关系捆住，慢慢失去自己的空间", s: "a" },
+      { t: "变得不像自己，需要小心翼翼看脸色", s: "a" }
+    ]
+  },
+  { // 5 · 依恋
+    q: "恋爱中的你，需要多少独处时间？",
+    opts: [
+      { t: "很少，和对方待在一起就是充电", s: "c" },
+      { t: "有一些就好，但太久不见会难受", s: "c" },
+      { t: "很多，没有独处时间会窒息", s: "a" }
+    ]
+  },
+  { // 6 · 节奏
+    q: "和喜欢的人吵架之后，你会——",
+    opts: [
+      { t: "必须当场说清楚，完全受不了冷战", s: "q" },
+      { t: "先冷静一下，等情绪过去再谈", s: "s" },
+      { t: "忍不住先低头，或者追问到底", s: "q" }
+    ]
+  },
+  { // 7 · 表达
+    q: "你表达「我在乎你」的方式，更接近——",
+    opts: [
+      { t: "直接说出口、给拥抱，直白地表达", s: "e" },
+      { t: "记住对方说过的细节，默默做到", s: "r" },
+      { t: "帮对方解决麻烦，但从不邀功", s: "r" }
+    ]
+  },
+  { // 8 · 节奏
+    q: "面对表白这件事，你倾向于——",
+    opts: [
+      { t: "喜欢就说，不怕被拒绝", s: "q" },
+      { t: "等对方先说，或者一直暗示", s: "s" },
+      { t: "先确认成功率很高，再出手", s: "s" }
+    ]
+  },
+  { // 9 · 依恋
+    q: "如果对方三天没主动联系你——",
+    opts: [
+      { t: "会有点慌，忍不住先发消息过去", s: "c" },
+      { t: "心里想很多，会反复点开聊天框", s: "c" },
+      { t: "觉得正常，各忙各的挺好的", s: "a" }
+    ]
+  },
+  { // 10 · 节奏
+    q: "关系刚开始时，你的节奏是——",
+    opts: [
+      { t: "迅速升温，恨不得天天见面", s: "q" },
+      { t: "慢一点，先多了解再说", s: "s" },
+      { t: "主动推进，让关系尽快明确下来", s: "q" }
+    ]
+  },
+  { // 11 · 依恋
+    q: "你理想中的亲密关系是——",
+    opts: [
+      { t: "两个人几乎融在一起，什么都能说", s: "c" },
+      { t: "各自有生活，但知道彼此都在", s: "a" },
+      { t: "亲密但有间，各自留一块自留地", s: "a" }
+    ]
+  },
+  { // 12 · 表达
+    q: "在一段关系里，你更常做的事是——",
+    opts: [
+      { t: "主动发起约会，主动说「我想你」", s: "e" },
+      { t: "等对方开口，然后热烈地回应", s: "r" },
+      { t: "主动制造惊喜，让关系一直有新鲜感", s: "e" }
+    ]
+  }
+];
+
+/* ========================= 8 种人设 ========================= */
+const PROFILES = {
+  ECQ: {
+    emoji: "🔥", name: "野火型", tag: "不设防的炽热",
+    quote: "你爱得像一场野火，来得快、烧得旺、毫不遮掩。心动的那一刻，你就已经全盘托出。",
+    love: [
+      "主动出击的人常常是你——先表白、先示好、先把话说开",
+      "情绪起伏大，开心和难过全写在脸上，很好懂也很难藏",
+      "需要高频回应，对方一冷淡，你会立刻开始自我怀疑"
+    ],
+    need: "你其实不是想控制谁，只是需要不断确认「我在你心里是有位置的」。对你来说，被回应的速度约等于被爱的程度。",
+    match: "最合拍的是「古井型」——对方能接住你的热烈，也能给你留出呼吸的空间，不会因为你的浓度而逃跑。",
+    warn: "雷区：习惯冷处理的人。你的热情会被误解成压力，而你会被自己的不安反噬。",
+    advice: "给别人一点跟上你速度的时间。不是所有人都能一夜之间热起来，慢一点不代表不爱。"
+  },
+  ECS: {
+    emoji: "☀️", name: "暖阳型", tag: "缓慢上升的温度",
+    quote: "你是那种越处越暖的人，一开始未必最耀眼，但只要认定，就会稳定地持续供暖。",
+    love: [
+      "喜欢照顾人，记得对方的喜好、日程和所有小习惯",
+      "习惯用「分享日常」维系亲密，一条小视频也能说很多话",
+      "升温慢，但一旦热起来就很难冷下去"
+    ],
+    need: "你希望被同样认真地对待，而不是被当成「理所当然」。你不需要轰轰烈烈，但需要被看见。",
+    match: "和「孤星型」「古井型」很互补——你的温度恰好能化开对方的壳，而对方的稳定能让你安心。",
+    warn: "雷区：付出被长期忽略。委屈会一直积压，直到某天一次性爆发，把对方吓一跳。",
+    advice: "学会把「我想要」说出口。你值得被照顾，而不只是照顾别人。"
+  },
+  EAQ: {
+    emoji: "🌊", name: "浪花型", tag: "热烈又自由",
+    quote: "你敢爱，但不肯被淹没。你可以为一个人燃烧，同时清楚地守着自己的边界。",
+    love: [
+      "追求时很主动，转身时也很洒脱，不纠缠不内耗",
+      "讨厌被查岗、被要求「随时汇报」，那是你的红线",
+      "分手后恢复得比所有人以为的都快"
+    ],
+    need: "你需要的是「被理解」，而不是「被需要」。有人能欣赏你的自由，比有人离不开你更让你心动。",
+    match: "和「月光型」「古井型」相处最舒服——对方有自己的世界，不会因为你不在场而崩塌。",
+    warn: "雷区：被贴上「不够爱」的标签。你的爱不在频率里，在质量里，但很少有人一开始能读懂。",
+    advice: "自由和亲密不是对立的。偶尔示弱一次，不会让你失去自己。"
+  },
+  EAS: {
+    emoji: "🏕️", name: "篝火型", tag: "有边界的温暖",
+    quote: "你像一个固定的营地，火一直在烧，但你知道火塘该有多大。",
+    love: [
+      "表达坦率但不黏人，给足空间，也要求对方尊重你的空间",
+      "看重长期稳定，胜过一时激情",
+      "吵架时讲逻辑也讲感受，属于比较能沟通的那一类"
+    ],
+    need: "你希望关系是可预期的、可靠的。你不怕平淡，你怕的是忽冷忽热。",
+    match: "和「藤蔓型」「暖阳型」很搭——对方需要温度，而你恰好稳定输出。",
+    warn: "雷区：反复无常的人。你的耐心会被消耗在猜测对方心思上。",
+    advice: "偶尔的失控和冒险，会让关系更有生命力。别把一切安排得太好。"
+  },
+  RCQ: {
+    emoji: "🌿", name: "藤蔓型", tag: "悄悄缠绕",
+    quote: "你看起来随意，其实早就悄悄把对方绕进了自己的生活里。",
+    love: [
+      "嘴上淡淡的，行动上很黏，喜欢都藏在细节里",
+      "会主动找话题，但每句都包装成「顺便问问」",
+      "对方回得慢，你会反复点开聊天记录，却什么也不说"
+    ],
+    need: "你想被主动发现、被主动在意，而不是永远由你先迈出那一步。你等的是那句「今天怎么没找我」。",
+    match: "和「野火型」「篝火型」很互补——对方的热度会把你从壳里拉出来。",
+    warn: "雷区：你的暗示被当成「没那么喜欢」。沉默有时候会被误读成冷淡。",
+    advice: "偶尔直白一次，不会掉价。你不说，对方真的猜不到。"
+  },
+  RCS: {
+    emoji: "🌙", name: "月光型", tag: "沉默的深海",
+    quote: "你的感情像月光，不喧哗，但一直在。慢热、长情、极难放下。",
+    love: [
+      "观察期很长，一旦确定就非常专一，很少中途变心",
+      "不擅长表达需求，容易委屈自己，嘴上总说「没事」",
+      "情绪内耗多，会在心里把一段对话回放一百遍"
+    ],
+    need: "你希望有人能读懂你的沉默，并且愿意等。你不需要被追问，你需要被陪着。",
+    match: "和「暖阳型」「浪花型」很配——前者愿意等，后者能把光带进来。",
+    warn: "雷区：被催着「表态」。压力会让你的壳闭得更紧。",
+    advice: "你的沉默很动人，但对方不是读心者。说一句，胜过等一年。"
+  },
+  RAQ: {
+    emoji: "⭐", name: "孤星型", tag: "看着冷淡，其实在意",
+    quote: "你习惯一个人扛，也习惯用「没事」结尾。你不是不在意，只是把情绪收得太好。",
+    love: [
+      "不黏人，也不喜欢被黏，需要清晰的个人边界",
+      "行动派——关键时刻很靠得住，只是不擅长说漂亮话",
+      "「我想你」这三个字，你能在心里排练一整晚也说不出口"
+    ],
+    need: "你希望对方尊重你的节奏，同时不要因为你的冷淡而离开。你要的是一种不追问的信任。",
+    match: "和「暖阳型」「藤蔓型」很搭——对方能主动，又不会把你逼到墙角。",
+    warn: "雷区：被要求「你必须多表达一点」。这会让关系变成任务，而你会想逃。",
+    advice: "三个字的「我在呢」，胜过十件默默做的事。偶尔让人看见你，不丢人。"
+  },
+  RAS: {
+    emoji: "🌑", name: "古井型", tag: "深不可测",
+    quote: "你像一口古井，表面平静，底下很深。极度独立，情绪自洽，慢热到几乎不热——但一旦有人走进来，你会给出很深的忠诚。",
+    love: [
+      "需要大量独处，被打扰会明显烦躁",
+      "不轻易动心，动心之后极其稳定，几乎不会主动离开",
+      "不擅长处理高浓度的情绪场面，容易沉默应对"
+    ],
+    need: "你想被允许「不需要解释自己」。你希望有人在，但不侵入。",
+    match: "和「浪花型」「野火型」形成奇妙平衡——对方的热烈撞上你的沉静，反而彼此都松弛。",
+    warn: "雷区：情绪化、高强度的索取。你会本能地想关门。",
+    advice: "偶尔让井口透点光，别人才知道里面有水。"
+  }
+};
+
+/* ========================= 状态与逻辑 ========================= */
+const scores = { e: 0, r: 0, c: 0, a: 0, q: 0, s: 0 };
+let current = 0;
+
+const $ = id => document.getElementById(id);
+const screens = document.querySelectorAll('.screen');
+
+function showScreen(id) {
+  screens.forEach(el => el.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  const item = QUESTIONS[current];
+  $('counter').textContent = String(current + 1).padStart(2, '0') + ' / ' + QUESTIONS.length;
+  $('barFill').style.width = (current / QUESTIONS.length * 100) + '%';
+  $('qText').textContent = item.q;
+
+  const box = $('opts');
+  box.classList.remove('locked');
+  box.innerHTML = '';
+
+  item.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-key">${'ABC'[i]}</span><span class="opt-text">${opt.t}</span>`;
+    btn.addEventListener('click', () => pick(opt, btn, box));
+    box.appendChild(btn);
+  });
+}
+
+function pick(opt, btn, box) {
+  box.classList.add('locked');
+  btn.classList.add('picked');
+  scores[opt.s]++;
+
+  setTimeout(() => {
+    current++;
+    if (current < QUESTIONS.length) {
+      renderQuestion();
+    } else {
+      $('barFill').style.width = '100%';
+      setTimeout(showResult, 220);
+    }
+  }, 300);
+}
+
+function showResult() {
+  const key =
+    (scores.e > scores.r ? 'E' : 'R') +
+    (scores.c > scores.a ? 'C' : 'A') +
+    (scores.q > scores.s ? 'Q' : 'S');
+
+  const p = PROFILES[key];
+
+  $('rEmoji').textContent = p.emoji;
+  $('rTag').textContent = p.tag;
+  $('rName').textContent = p.name;
+  $('rQuote').textContent = p.quote;
+
+  $('rLove').innerHTML = p.love.map(t => `<li>${t}</li>`).join('');
+  $('rNeed').textContent = p.need;
+  $('rMatch').textContent = p.match;
+  $('rWarn').textContent = p.warn;
+  $('rAdvice').textContent = p.advice;
+
+  // 重置进度条动画
+  ['dExpr', 'dAtt', 'dPace'].forEach(id => { $(id).style.width = '0%'; });
+
+  showScreen('s-result');
+
+  const exprPct = Math.round(scores.e / (scores.e + scores.r) * 100);
+  const attPct  = Math.round(scores.c / (scores.c + scores.a) * 100);
+  const pacePct = Math.round(scores.q / (scores.q + scores.s) * 100);
+
+  setTimeout(() => {
+    $('dExpr').style.width = exprPct + '%';
+    $('dAtt').style.width  = attPct  + '%';
+    $('dPace').style.width = pacePct + '%';
+  }, 100);
+
+  // 存一份分享文案
+  window.__shareText =
+    `我的情感人设是【${p.name}】${p.emoji}\n「${p.tag}」\n${p.quote}\n\n` +
+    `表达 ${exprPct}% · 依恋 ${attPct}% · 快热 ${pacePct}%\n测测你的 → 情感人设测试`;
+}
+
+/* ========================= 事件绑定 ========================= */
+$('startBtn').addEventListener('click', () => {
+  current = 0;
+  Object.keys(scores).forEach(k => scores[k] = 0);
+  renderQuestion();
+  showScreen('s-quiz');
+});
+
+$('againBtn').addEventListener('click', () => {
+  current = 0;
+  Object.keys(scores).forEach(k => scores[k] = 0);
+  renderQuestion();
+  showScreen('s-quiz');
+});
+
+$('shareBtn').addEventListener('click', async () => {
+  const text = window.__shareText || '';
+  const btn = $('shareBtn');
+  const original = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = '已复制 ✓';
+  } catch (e) {
+    // 兜底方案
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '已复制 ✓';
+  }
+  setTimeout(() => { btn.textContent = original; }, 1600);
+});
+</script>
+</body>
+</html>
